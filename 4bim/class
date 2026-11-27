@@ -1,0 +1,62 @@
+class Produto:
+    """Classe base do Unasp Fit+: suplemento vendido na loja."""
+
+    def __init__(self, nome, preco, estoque=0):
+        # valores seguros iniciais (ficam caso o dado recebido seja inválido)
+        self.__nome = "Sem nome"
+        self.__preco = 0.0
+        self.__estoque = 0
+        # o construtor redireciona para os setters (que validam)
+        self.set_nome(nome)
+        self.set_preco(preco)
+        self.set_estoque(estoque)
+
+    # ---------- Getters ----------
+    def get_nome(self):
+        return self.__nome
+
+    def get_preco(self):
+        return self.__preco
+
+    def get_estoque(self):
+        return self.__estoque
+
+    # ---------- Setters com regras de negócio ----------
+    def set_nome(self, nome):
+        if isinstance(nome, str) and len(nome.strip()) >= 3:
+            self.__nome = nome.strip()
+        else:
+            print("Erro: o nome do produto deve ter pelo menos 3 caracteres.")
+
+    def set_preco(self, preco):
+        if isinstance(preco, (int, float)) and preco > 0:
+            self.__preco = float(preco)
+        else:
+            print("Erro: o preço deve ser maior que zero.")
+
+    def set_estoque(self, estoque):
+        if isinstance(estoque, int) and estoque >= 0:
+            self.__estoque = estoque
+        else:
+            print("Erro: o estoque não pode ser negativo.")
+
+
+# ==============================================================================
+# TESTE DE VALIDAÇÃO DO PROJETO FINAL
+# ==============================================================================
+if __name__ == "__main__":
+    print("=== TESTANDO A CLASSE BASE DO PROJETO FINAL ===")
+
+    # 1. Teste de Instanciação com dados VÁLIDOS
+    objeto_valido = Produto("Whey Protein 900g", 129.90, 20)
+    print(f"Objeto Criado: {objeto_valido.get_nome()} - R$ {objeto_valido.get_preco():.2f}")
+
+    # 2. Teste de Instanciação com dados INVÁLIDOS (Provando a validação no construtor)
+    print("\n--- Teste 1: Tentativa de criar com preço negativo ---")
+    objeto_invalido = Produto("Creatina 300g", -150.00)
+    print(f"Resultado mantido com segurança: R$ {objeto_invalido.get_preco():.2f}")
+
+    # 3. Teste de alteração via Setter com dado INVÁLIDO
+    print("\n--- Teste 2: Tentativa de alterar o nome para um texto muito curto ---")
+    objeto_valido.set_nome("AB")
+    print(f"Nome do objeto protegido: {objeto_valido.get_nome()}")
