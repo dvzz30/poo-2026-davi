@@ -1,0 +1,45 @@
+use('LojaVirtual_DB');
+
+// ---------- PASSO 2: inserção dos 5 produtos ----------
+db.Produtos.insertMany([
+  {
+    nome: "Whey Protein 900g",
+    preco: 129.90,
+    estoque: 20,
+    tags: ["mais-vendido", "proteina"],                    // array de tags
+    especificacoes: { peso_kg: 0.9, validade_meses: 18 }   // objeto aninhado
+  },
+  {
+    nome: "Creatina 300g",
+    preco: 89.90,
+    estoque: 15
+  },
+  {
+    nome: "Pré-treino 300g",
+    preco: 99.90,
+    estoque: 0,
+    tags: ["promocao"]
+  },
+  {
+    nome: "Kit Massa Muscular",
+    preco: 349.90,
+    estoque: 8,
+    tags: ["lancamento", "kit"],
+    especificacoes: { peso_kg: 3.2, validade_meses: 12 }
+  },
+  {
+    nome: "Coqueteleira 600ml",
+    preco: 29.90,
+    estoque: 50
+  }
+]);
+
+// ---------- PASSO 3: consultas ----------
+// Consulta 1: todos os produtos
+db.Produtos.find();
+
+// Consulta 2: apenas o produto pelo nome
+db.Produtos.find({ nome: "Whey Protein 900g" });
+
+// Consulta 3: preço maior que 300
+db.Produtos.find({ preco: { $gt: 300 } });
