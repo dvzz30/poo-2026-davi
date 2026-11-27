@@ -1,0 +1,28 @@
+{
+  "_id": "PED-10045",
+  "data_pedido": "2026-10-18",
+  "status": "Em Processamento",
+  "valor_total": 349.70,
+  "cliente": {
+    "nome": "Ana Souza",
+    "email": "ana.souza@unasp.edu.br",
+    "endereco_entrega": {
+      "rua": "Rua das Palmeiras",
+      "numero": 120,
+      "bairro": "Centro",
+      "cidade": "Campinas"
+    }
+  },
+  "itens": [
+    {
+      "produto": "Whey Protein 900g",
+      "quantidade": 2,
+      "preco_unitario": 129.90
+    },
+    {
+      "produto": "Creatina 300g",
+      "quantidade": 1,
+      "preco_unitario": 89.90
+    }
+  ]
+}
