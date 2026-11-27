@@ -1,0 +1,105 @@
+class Produto:
+    """Superclasse do Unasp Fit+: o que é comum a todo item vendido na loja."""
+
+    def __init__(self, nome, preco, estoque=0):
+        self.__nome = "Sem nome"
+        self.__preco = 0.0
+        self.__estoque = 0
+        self.set_nome(nome)
+        self.set_preco(preco)
+        self.set_estoque(estoque)
+
+    def get_nome(self):
+        return self.__nome
+
+    def get_preco(self):
+        return self.__preco
+
+    def get_estoque(self):
+        return self.__estoque
+
+    def set_nome(self, nome):
+        if isinstance(nome, str) and len(nome.strip()) >= 3:
+            self.__nome = nome.strip()
+        else:
+            print("Erro: o nome do produto deve ter pelo menos 3 caracteres.")
+
+    def set_preco(self, preco):
+        if isinstance(preco, (int, float)) and preco > 0:
+            self.__preco = float(preco)
+        else:
+            print("Erro: o preço deve ser maior que zero.")
+
+    def set_estoque(self, estoque):
+        if isinstance(estoque, int) and estoque >= 0:
+            self.__estoque = estoque
+        else:
+            print("Erro: o estoque não pode ser negativo.")
+
+    def apresentar(self):
+        print(f"Produto: {self.get_nome()} - R$ {self.get_preco():.2f}")
+
+
+class Suplemento(Produto):
+    def __init__(self, nome, preco, estoque, sabor, peso_g):
+        super().__init__(nome, preco, estoque)   # reaproveita a validação da mãe
+        self.__sabor = "Sem sabor"
+        self.__peso_g = 0
+        self.set_sabor(sabor)
+        self.set_peso_g(peso_g)
+
+    def get_sabor(self):
+        return self.__sabor
+
+    def get_peso_g(self):
+        return self.__peso_g
+
+    def set_sabor(self, sabor):
+        if isinstance(sabor, str) and len(sabor.strip()) >= 3:
+            self.__sabor = sabor.strip()
+        else:
+            print("Erro: informe um sabor válido.")
+
+    def set_peso_g(self, peso_g):
+        if isinstance(peso_g, (int, float)) and peso_g > 0:
+            self.__peso_g = peso_g
+        else:
+            print("Erro: o peso deve ser maior que zero.")
+
+    def apresentar(self):                         # sobrescrita
+        print(f"Suplemento: {self.get_nome()} ({self.get_peso_g()}g, sabor {self.get_sabor()}) "
+              f"- R$ {self.get_preco():.2f}")
+
+
+class Acessorio(Produto):
+    def __init__(self, nome, preco, estoque, material):
+        super().__init__(nome, preco, estoque)
+        self.__material = "Não informado"
+        self.set_material(material)
+
+    def get_material(self):
+        return self.__material
+
+    def set_material(self, material):
+        if isinstance(material, str) and len(material.strip()) >= 3:
+            self.__material = material.strip()
+        else:
+            print("Erro: informe um material válido.")
+
+    def apresentar(self):                         # sobrescrita
+        print(f"Acessório: {self.get_nome()} (material: {self.get_material()}) "
+              f"- R$ {self.get_preco():.2f}")
+
+
+# ==============================================================================
+# POLIMORFISMO: lista heterogênea percorrida por um único laço
+# ==============================================================================
+if __name__ == "__main__":
+    catalogo = [
+        Suplemento("Whey Protein", 129.90, 20, "Chocolate", 900),
+        Acessorio("Coqueteleira 600ml", 29.90, 50, "Plástico"),
+        Produto("Brinde Unasp Fit+", 9.90, 100),
+    ]
+
+    for item in catalogo:
+        item.apresentar()    # cada objeto executa a sua própria versão
