@@ -1,0 +1,75 @@
+use('UnaspFit_SEUNOME');
+
+// Limpa tudo para poder rodar o arquivo várias vezes
+db.categorias.drop();
+db.produtos.drop();
+db.clientes.drop();
+db.pedidos.drop();
+
+// ---------- CREATE ----------
+db.categorias.insertMany([
+  { _id: 1, nome: "Proteínas" },
+  { _id: 2, nome: "Creatina" },
+  { _id: 3, nome: "Pré-treino" },
+  { _id: 4, nome: "Vitaminas" }
+]);
+
+db.produtos.insertMany([
+  { nome: "Whey Protein 900g",   preco: 129.90, estoque: 20, categoria_id: 1 },
+  { nome: "Whey Isolado 900g",   preco: 189.90, estoque: 8,  categoria_id: 1 },
+  { nome: "Creatina 300g",       preco: 89.90,  estoque: 15, categoria_id: 2 },
+  { nome: "Pré-treino 300g",     preco: 99.90,  estoque: 0,  categoria_id: 3 },
+  { nome: "Multivitamínico 60c", preco: 49.90,  estoque: 30, categoria_id: 4 }
+]);
+
+db.clientes.insertMany([
+  { nome: "Ana",   email: "ana@unasp.edu.br" },
+  { nome: "Bruno", email: "bruno@unasp.edu.br" }
+]);
+
+// Pedido com itens EMBUTIDOS (composição: o item só existe dentro do pedido)
+const ana   = db.clientes.findOne({ nome: "Ana" });
+const whey  = db.produtos.findOne({ nome: "Whey Protein 900g" });
+const creat = db.produtos.findOne({ nome: "Creatina 300g" });
+
+db.pedidos.insertOne({
+  numero: 1,
+  data: new Date("2026-10-16"),
+  status: "Aberto",
+  cliente_id: ana._id,            // associação: referência ao cliente
+  itens: [
+    { produto_id: whey._id,  nome: whey.nome,  quantidade: 2, preco_unit: whey.preco },
+    { produto_id: creat._id, nome: creat.nome, quantidade: 1, preco_unit: creat.preco }
+  ]
+});
+
+// ---------- READ ----------
+db.produtos.find();                                   // todos os produtos
+db.produtos.find({ estoque: { $gt: 0 } });            // só os disponíveis
+db.produtos.find({ preco: { $lt: 100 } }).sort({ preco: 1 });   // baratos, do menor ao maior
+db.produtos.find({ categoria_id: 1 }, { nome: 1, preco: 1, _id: 0 });  // só alguns campos
+
+// ---------- UPDATE ----------
+db.produtos.updateOne({ nome: "Pré-treino 300g" }, { $inc: { estoque: 25 } });   // repor estoque
+db.produtos.updateMany({ categoria_id: 1 }, { $mul: { preco: 1.10 } });          // +10% nas proteínas
+db.pedidos.updateOne({ numero: 1 }, { $set: { status: "Finalizado" } });
+
+// ---------- DELETE ----------
+db.produtos.deleteOne({ nome: "Multivitamínico 60c" });
+
+// ---------- AGGREGATE ----------
+// Total de cada pedido
+db.pedidos.aggregate([
+  { $unwind: "$itens" },
+  { $group: {
+      _id: "$numero",
+      total: { $sum: { $multiply: ["$itens.quantidade", "$itens.preco_unit"] } }
+  } }
+]);
+
+// Produtos com o nome da categoria (equivale ao JOIN)
+db.produtos.aggregate([
+  { $lookup: { from: "categorias", localField: "categoria_id", foreignField: "_id", as: "categoria" } },
+  { $unwind: "$categoria" },
+  { $project: { _id: 0, nome: 1, preco: 1, categoria: "$categoria.nome" } }
+]);
