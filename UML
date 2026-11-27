@@ -1,0 +1,104 @@
+class Categoria:
+    def __init__(self, nome):
+        self.__nome = nome
+        self.__produtos = []          # Categoria 1 ◇── 0..* Produto (agregação)
+
+    def get_nome(self):
+        return self.__nome
+
+    def adicionar_produto(self, produto):
+        self.__produtos.append(produto)
+
+    def listar_produtos(self):
+        return list(self.__produtos)
+
+
+class Produto:
+    def __init__(self, nome, preco, estoque):
+        self.__nome = nome
+        self.__preco = preco
+        self.__estoque = estoque
+
+    def get_nome(self):
+        return self.__nome
+
+    def get_preco(self):
+        return self.__preco
+
+    def get_estoque(self):
+        return self.__estoque
+
+    def baixar_estoque(self, quantidade):
+        if quantidade > self.__estoque:
+            raise ValueError("Estoque insuficiente")
+        self.__estoque -= quantidade
+
+
+class ItemPedido:
+    def __init__(self, produto, quantidade):
+        self.__produto = produto                  # ItemPedido * ── 1 Produto
+        self.__quantidade = quantidade
+        self.__preco_unit = produto.get_preco()
+
+    def calcular_subtotal(self):
+        return self.__quantidade * self.__preco_unit
+
+    def get_produto(self):
+        return self.__produto
+
+    def get_quantidade(self):
+        return self.__quantidade
+
+
+class Pedido:
+    def __init__(self, numero, data):
+        self.__numero = numero
+        self.__data = data
+        self.__status = "Aberto"
+        self.__itens = []             # Pedido 1 ◆── 1..* ItemPedido (composição)
+
+    def adicionar_item(self, produto, quantidade):
+        item = ItemPedido(produto, quantidade)    # o item nasce dentro do pedido
+        produto.baixar_estoque(quantidade)
+        self.__itens.append(item)
+
+    def calcular_total(self):
+        return sum(item.calcular_subtotal() for item in self.__itens)
+
+    def finalizar(self):
+        self.__status = "Finalizado"
+
+    def get_numero(self):
+        return self.__numero
+
+
+class Cliente:
+    def __init__(self, nome, email):
+        self.__nome = nome
+        self.__email = email
+        self.__pedidos = []           # Cliente 1 ── 0..* Pedido
+
+    def fazer_pedido(self, pedido):
+        self.__pedidos.append(pedido)
+
+    def listar_pedidos(self):
+        return list(self.__pedidos)
+
+    def get_nome(self):
+        return self.__nome
+
+
+if __name__ == "__main__":
+    whey = Produto("Whey Protein 900g", 129.90, 20)
+    creatina = Produto("Creatina 300g", 89.90, 15)
+
+    proteinas = Categoria("Proteínas")
+    proteinas.adicionar_produto(whey)
+
+    ana = Cliente("Ana", "ana@unasp.edu.br")
+    pedido = Pedido(1, "16/10/2026")
+    pedido.adicionar_item(whey, 2)
+    pedido.adicionar_item(creatina, 1)
+    ana.fazer_pedido(pedido)
+
+    print(f"Total do pedido {pedido.get_numero()}: R$ {pedido.calcular_total():.2f}")
