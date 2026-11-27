@@ -1,0 +1,122 @@
+class Produto:
+    def __init__(self, nome, preco, estoque):
+        self.set_nome(nome)
+        self.set_preco(preco)
+        self.set_estoque(estoque)
+
+    def get_nome(self):
+        return self.__nome
+
+    def get_preco(self):
+        return self.__preco
+
+    def get_estoque(self):
+        return self.__estoque
+
+    def set_nome(self, nome):
+        if len(nome.strip()) < 3:
+            raise ValueError("O nome deve ter pelo menos 3 caracteres.")
+        self.__nome = nome.strip()
+
+    def set_preco(self, preco):
+        if preco <= 0:
+            raise ValueError("O preço deve ser maior que zero.")
+        self.__preco = preco
+
+    def set_estoque(self, estoque):
+        if estoque < 0:
+            raise ValueError("O estoque não pode ser negativo.")
+        self.__estoque = estoque
+
+
+# ---------- Blindagem de entradas (while True + try/except ValueError) ----------
+def ler_inteiro(mensagem):
+    while True:
+        try:
+            valor = int(input(mensagem))
+        except ValueError:
+            print("Entrada inválida! Digite apenas números inteiros.")
+        else:
+            return valor
+
+
+def ler_decimal(mensagem):
+    while True:
+        try:
+            valor = float(input(mensagem).replace(",", "."))
+        except ValueError:
+            print("Entrada inválida! Digite um número (ex: 129,90).")
+        else:
+            return valor
+
+
+# ---------- Operações do sistema ----------
+def cadastrar(produtos):
+    nome = input("Nome do produto: ")
+    preco = ler_decimal("Preço (R$): ")
+    estoque = ler_inteiro("Estoque: ")
+    try:
+        produtos.append(Produto(nome, preco, estoque))
+    except ValueError as erro:                 # erro disparado pelos setters
+        print(f"Não foi possível cadastrar: {erro}")
+    else:
+        print("Produto cadastrado com sucesso!")
+    finally:
+        print("--- Fim do cadastro ---")
+
+
+def listar(produtos):
+    if not produtos:
+        print("Nenhum produto cadastrado ainda.")
+        return
+    for i, p in enumerate(produtos):
+        print(f"[{i}] {p.get_nome()} - R$ {p.get_preco():.2f} - estoque: {p.get_estoque()}")
+
+
+def buscar_por_posicao(produtos):
+    posicao = ler_inteiro("Posição do produto: ")
+    try:
+        p = produtos[posicao]
+    except IndexError:                         # posição fora da lista
+        print("Posição inexistente. Use a opção 2 para ver as posições válidas.")
+    else:
+        print(f"Encontrado: {p.get_nome()} - R$ {p.get_preco():.2f}")
+
+
+def preco_medio(produtos):
+    try:
+        media = sum(p.get_preco() for p in produtos) / len(produtos)
+    except ZeroDivisionError:                  # lista vazia
+        print("Não há produtos para calcular a média. Cadastre algum primeiro.")
+    else:
+        print(f"Preço médio dos produtos: R$ {media:.2f}")
+
+
+def menu():
+    produtos = []
+    while True:
+        print("\n=== UNASP FIT+ ===")
+        print("1 - Cadastrar produto")
+        print("2 - Listar produtos")
+        print("3 - Buscar produto por posição")
+        print("4 - Calcular preço médio")
+        print("0 - Sair")
+        opcao = ler_inteiro("Escolha uma opção: ")
+
+        if opcao == 1:
+            cadastrar(produtos)
+        elif opcao == 2:
+            listar(produtos)
+        elif opcao == 3:
+            buscar_por_posicao(produtos)
+        elif opcao == 4:
+            preco_medio(produtos)
+        elif opcao == 0:
+            print("Até logo!")
+            break
+        else:
+            print("Opção inexistente. Escolha um número do menu.")
+
+
+if __name__ == "__main__":
+    menu()
